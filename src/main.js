@@ -2146,7 +2146,7 @@ function renderNarration() {
   $('narrationList').dataset.stop = String(S.activeStop);
   $('narrationList').innerHTML = clips.length ? clips.map((c, i) =>
     `<li data-i="${i}"><div class="seg-row"><span>${i + 1}.</span><span class="v" title="Play this segment">▶ ${fmtDur(clipLength(c))}</span>` +
-    `<span class="muted small">${c.gain ? `×${c.gain.toFixed(1)} louder` : ''}</span>` +
+    `<span class="muted small">${gainLabel(c.gain)}</span>` +
     `<span class="tr" title="${c.text ? 'Replace the text with' : 'Write'} an automatic transcript of this segment (on this device)">✎ auto</span>` +
     (c.track ? `<span class="tg" title="Replayed with this segment. Click to drop them.">✋ ${gestureSummary(c.track)} ✕</span>` : '') +
     '<span class="x" title="Remove this segment">✕</span></div>' +
@@ -2244,6 +2244,11 @@ function transcribeAll() {
 }
 $('transcribeAll').onclick = transcribeAll;
 
+/** How much a segment's loudness was evened out: "×2.4 louder", "60% quieter", or nothing. */
+function gainLabel(g) {
+  if (!g || Math.abs(g - 1) < 0.05) return '';
+  return g > 1 ? `×${g.toFixed(1)} louder` : `${Math.round(100 * (1 - g))}% quieter`;
+}
 /** "points · moves · 2 picks" for a segment's gesture track. */
 function gestureSummary(tr) {
   const parts = [];
